@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#075548">
+<title>Cartwise — Fulfillment simulator</title>
+<meta name="description" content="Simulate festive sale inventory transfers between Bhiwandi, Chakan and Pune. Compare delivery costs and test concurrent checkout.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#overview"><img src="assets/logo.svg" alt="" width="34" height="34">Cartwise</a>
+<nav aria-label="Workspace">
+<a href="#overview"><i data-i="LayoutDashboard"></i>Overview</a>
+<a href="#inventory"><i data-i="Boxes"></i>Inventory</a>
+<a href="#checkout"><i data-i="ShieldCheck"></i>Checkout lab</a>
+</nav>
+<div class="tools"><span class="status"><b></b>Simulation mode</span><button data-action="guide" class="btn"><i data-i="CircleHelp"></i>Demo guide</button></div>
+</div></header>
+<main class="wrap">
+<div class="titlebar">
+<div><h1 id="title">Fulfillment overview</h1><div class="subtitle" id="sub"><i data-i="MapPin"></i>Pune region <span>/</span> Festive mega-sale</div></div>
+<div class="tools" id="globalTools">
+<label class="btn scenario"><i data-i="Zap"></i><select aria-label="Scenario" id="preset"><option value="forecast">Normal demand</option><option selected value="sale">Flash sale · 3×</option><option value="rush">5-hour deadline</option><option value="low">One set short</option><option value="locked">Protected stock</option><option value="custom" disabled>Custom scenario</option></select><i data-i="ChevronDown"></i></label>
+<button class="btn" data-action="reset" title="Reset to forecast"><i data-i="RotateCcw"></i>Reset</button>
+<button class="btn export" data-action="export" title="Export comparison as CSV"><i data-i="Download"></i>Export</button>
+</div>
+</div>
+<div id="workspace">
+<div class="kpis" id="kpis"></div>
+<div id="overview">
+<div class="grid">
+<section class="panel network" id="network">
+<div class="head"><h2>Fulfillment network</h2><div class="tools"><div class="switch"><button data-action="fixed">Fixed quotas</button><button data-action="smart">Cartwise</button></div><button class="icon" data-action="expand" aria-label="Expand network"><i data-i="Maximize2"></i></button></div></div>
+<div class="map" id="map">
+<svg class="lines" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+<path id="restock" d="M189 161 Q318 32 531 96"/>
+<path id="express" d="M189 161 Q360 383 820 246"/>
+<path id="truck" d="M531 96 Q769 80 820 246"/>
+</svg>
+<div id="markers"></div>
+</div>
+<div class="legend"><span><b></b>Hub transfer</span><span><b></b>Express</span><span><b></b>Inactive</span><small>Illustrative routes</small></div>
+</section>
+<section class="panel controls">
+<div class="head"><h2>Scenario controls</h2><button class="icon" data-action="model" aria-label="Cost model"><i data-i="Info"></i></button></div>
+<div class="sliders">
+<label for="orders">Orders this hour <output id="on"></output></label><input aria-label="Orders this hour" id="orders" type="range" min="4" max="16" value="12">
+<label for="hours">Delivery deadline <output id="hn"></output></label><input aria-label="Delivery deadline" id="hours" type="range" min="5" max="12" value="8">
+<label for="reserve">Hub safety stock <output id="rn"></output></label><input aria-label="Hub safety stock" id="reserve" type="range" min="0" max="10" value="4">
+</div>
+<div id="recommend" aria-live="polite"></div>
+<button class="primary" id="apply" data-action="apply"></button>
+</section>
+</div>
+<div id="lower" class="grid"><section class="panel" id="balance"></section><section class="panel" id="compare"></section></div>
+</div>
+<div id="inventory" hidden></div>
+</div>
+<div id="checkout" hidden>
+<section class="panel race">
+<div class="raceart" role="img" aria-label="Two robotic arms reaching for one parcel"></div>
+<div class="racebody"><div class="eyebrow">Local concurrency test</div><h2>Two buyers. One set left.</h2>
+<p>Submit two requests for the same set of lights. Each pair starts with a fresh unit in a separate browser database.</p>
+<div class="buyers" id="buyers"></div>
+<div class="tools"><select class="btn" id="runs" aria-label="Number of races"><option value="1">1 race</option><option value="10">10 races</option><option value="100">100 races</option></select><button id="start" class="primary" data-action="race"><i data-i="Play"></i>Race two checkouts</button></div>
+<div id="result" role="status">Ready to test</div></div></section>
+<section class="panel plain"><h2>How the reservation works</h2><p>Each request checks and deducts inventory in a single IndexedDB read/write transaction. The second request sees the committed balance. This tests local contention only. Distributed stock reservations still need a shared database and load testing.</p><div id="raceLog"></div></section>
+</div>
+<footer><span>Cartwise &nbsp; / &nbsp; Showdown PS 02</span><button data-action="model">Simulation assumptions <i data-i="ArrowUpRight"></i></button></footer>
+</main>
+<dialog id="modal"><div class="head"><h2 id="dialogTitle"></h2><button data-action="close" class="icon" aria-label="Close"><i data-i="X"></i></button></div><div id="dialogContent"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="icons.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>
